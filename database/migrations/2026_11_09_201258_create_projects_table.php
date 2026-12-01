@@ -6,27 +6,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('projects', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('project_category_id')->nullable()
+                ->constrained('project_categories')->nullOnDelete();
             $table->string('title');
             $table->text('description');
-            $table->string('url')->nullable();
-            $table->string('cover_image')->nullable();
-            $table->string('cover_color')->default('var(--pink)');
-            $table->json('tech')->nullable();
+            $table->string('github_url')->nullable();
+            $table->string('demo_url')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('projects');

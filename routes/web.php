@@ -2,9 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PortfolioController;
+require __DIR__.'/admin.php';
 
-Route::get('/', [PortfolioController::class, 'index']);
+Route::get('/', PortfolioController::class)->name('portfolio');
 
-#Route::get('/dashboard', function () {
-    #return view('dashboard');
-#});
+Route::get('/login', function () {
+    return view('login');
+});

@@ -38,9 +38,12 @@ class PortfolioSeeder extends Seeder
         }
         // Proyek
         $projects = [
-            ['Nama Proyek 1', 'Aplikasi restoran dengan fitur kasir dan reservasi.', 'https://contoh-proyek-1.com', 'images/projects/proyek-1.jpg', 'var(--pink)', ['Flutter', 'Supabase']],
-            ['Nama Proyek 2', 'Aplikasi tracker harian untuk kebiasaan dan target.', 'https://contoh-proyek-2.com', 'images/projects/proyek-2.jpg', 'var(--matcha)', ['Flutter', 'Riverpod']],
-            ['Nama Proyek 3', 'Website dengan animasi interaktif dan tampilan modern.', 'https://contoh-proyek-3.com', 'images/projects/proyek-3.jpg', 'var(--pink)', ['Laravel', 'Tailwind']],
+            ['Kasir Restoran', 'Aplikasi restoran dengan fitur kasir dan reservasi.', 'https://contoh-proyek-1.com', 'images/Projects/Aplikasi Kasir.png', 'var(--pink)', ['Electron', 'SQLite']],
+            ['Tracker Harian', 'Aplikasi tracker harian untuk kebiasaan dan target.', 'https://contoh-proyek-2.com', 'images/Projects/Aplikasi Kasir.png', 'var(--matcha)', ['Flutter', 'Riverpod']],
+            ['Website Modern', 'Website dengan animasi interaktif dan tampilan modern.', 'https://contoh-proyek-3.com', 'images/Projects/Redesign Web BPMP NTB.png', 'var(--pink)', ['Laravel', 'Tailwind']],
+            ['Kasir Restoran', 'Aplikasi restoran dengan fitur kasir dan reservasi.', 'https://contoh-proyek-1.com', 'images/Projects/Aplikasi Kasir.png', 'var(--pink)', ['Flutter', 'Supabase']],
+            ['Tracker Harian', 'Aplikasi tracker harian untuk kebiasaan dan target.', 'https://contoh-proyek-2.com', 'images/Projects/Aplikasi Kasir.png', 'var(--matcha)', ['Flutter', 'Riverpod']],
+            ['Website Modern', 'Website dengan animasi interaktif dan tampilan modern.', 'https://contoh-proyek-3.com', 'images/Projects/Redesign Web BPMP NTB.png', 'var(--pink)', ['Figma']],    
         ];
 
         foreach ($projects as $i => [$title, $desc, $url, $image, $color, $tech]) {
@@ -57,10 +60,14 @@ class PortfolioSeeder extends Seeder
 
         // Sertifikat
         $certificates = [
-            ['Nama Sertifikat 1', 'Penyelenggara', 2025, 'images/certificates/sertifikat-1.jpg', '#ffffff', -8],
-            ['Nama Sertifikat 2', 'Penyelenggara', 2025, 'images/certificates/sertifikat-2.jpg', '#ffffff', 4],
-            ['Nama Sertifikat 3', 'Penyelenggara', 2026, 'images/certificates/sertifikat-3.jpg', '#ffffff', -3],
-            ['Nama Sertifikat 4', 'Penyelenggara', 2026, 'images/certificates/sertifikat-4.jpg', '#ffffff', 7],
+            ['Dasar AI', 'Dicoding', 2026, 'images/certificates/Dasar AI.jpg', '#ffffff', -8],
+            ['Yot Leader', 'Yoters', 2025, 'images/certificates/Yot Leaders.jpg', '#ffffff', 4],
+            ['Young On Top Leadership Program', 'Yoters', 2025, 'images/certificates/Young On Top Leadership Program.jpg', '#ffffff', -3],
+            ['OSN Hari Pahlawan 2023', 'Yapresindo', 2023, 'images/certificates/OSN Hari Pahlawan 2023.jpg', '#ffffff', 7],
+            ['Machine Learning', 'Dicoding', 2026, 'images/certificates/Machine Learning.jpg', '#ffffff', -8],
+            ['Pemrograman Python Dasar', 'Dicoding', 2026, 'images/certificates/Pemrograman Python Dasar.jpg', '#ffffff', 4],
+            ['Prompt Engineering untuk Software Developer', 'Dicoding', 2026, 'images/certificates/Promt Enginering untuk Sofware Developer.jpg', '#ffffff', -3],
+            ['Strategi Pengembangan Diri', 'Dicoding', 2026, 'images/certificates/Strategi Pengembangan Diri.jpg', '#ffffff', 7],
         ];
 
         foreach ($certificates as $i => [$title, $issuer, $year, $image, $bg, $rot]) {

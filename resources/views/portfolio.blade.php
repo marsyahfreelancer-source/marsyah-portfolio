@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="id">
 
+@php
+    $parts = preg_split('/\s+/', trim($profile->name));
+    $first = $parts[0] ?? $profile->name;
+    $last = $parts[1] ?? '';
+    $years = $profile->started_year ? max(now()->year - (int) $profile->started_year, 1) : 0;
+@endphp
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Portofolio · MarsyahAdeliaPutri</title>
+    <title>Portofolio · {{ str_replace(' ', '', $profile->name) }}</title>
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Space+Grotesk:wght@400;500;700&display=swap">
     @vite(['resources/css/portfolio.css', 'resources/js/portfolio.js'])
@@ -17,115 +24,165 @@
     <button id="theme" aria-label="Ganti tema">◐</button>
     <nav id="nav">
         <div id="pill"></div>
-        <a href="#home" class="on">Home</a><a href="#skill">Skill</a><a href="#project">Project</a><a
-            href="#certificate">Certificate</a><a href="#contact">Contact</a>
+        <a href="#home" class="on">Home</a><a href="#project">Project</a><a href="#experiences">Experiences</a><a
+            href="#contact">Contact</a>
     </nav>
 
+    {{-- ============ HOME ============ --}}
     <section id="home">
-        <div>
-            <div class="hello">✦ halo, aku</div>
-            <h1 id="name"></h1>
-            <p class="role">Aku seorang <b id="typed"></b></p>
-            <a class="cta" href="#project">Lihat karyaku <span>→</span></a>
+        <div class="hero-left">
+            <div class="hello">✦ hai, my name is</div>
+            <h1 id="name" data-first="{{ $first }}" data-last="{{ $last }}">{{ $profile->name }}
+            </h1>
+            <p class="role">Aku seorang <b id="typed" data-roles="{{ json_encode($profile->roles ?? []) }}"></b>
+            </p>
         </div>
-        <svg class="spin" viewBox="0 0 120 120">
+        <div class="hero-left">
+            <div>
+                @foreach (preg_split('/\R+/', trim($profile->description ?? '')) as $line)
+                    @if ($line !== '')
+                        <p>{!! preg_replace('/\b(Flutter|Laravel)\b/', '<b>$1</b>', e($line)) !!}</p>
+                    @endif
+                @endforeach
+                <div class="chips">
+                    @if ($profile->location)
+                        <span>📍 {{ $profile->location }}</span>
+                    @endif
+                    <span>{{ $profile->available ? '💼 Terbuka untuk proyek' : '⏸ Belum menerima proyek' }}</span>
+                    <span>☕ Suka ngoding malam hari</span>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat rv"><b data-to="{{ $projects->count() }}">0</b><sup>+</sup><span>Proyek</span></div>
+                <div class="stat rv"><b
+                        data-to="{{ $certGroups->sum(fn($g) => count($g['items'])) }}">0</b><sup>+</sup><span>Sertifikat</span>
+                </div>
+                <div class="stat rv"><b data-to="{{ $years }}">0</b><sup>+</sup><span>Tahun belajar</span></div>
+            </div>
+
+            <div class="acts">
+                <a class="cta" href="#project">See my works<span>→</span></a>
+                @if ($profile->cv)
+                    <a class="cta alt" href="{{ asset($profile->cv) }}" download>Download CV</a>
+                @endif
+            </div>
+        </div>
+
+        <svg class="spin" viewBox="0 0 120 120" aria-hidden="true">
             <defs>
                 <path id="c" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
-            </defs><text>
+            </defs>
+            <text>
                 <textPath href="#c">scroll ke bawah • scroll ke bawah • </textPath>
-            </text><text x="53" y="68" style="font-size:22px;letter-spacing:0">↓</text>
+            </text>
+            <text x="53" y="68" style="font-size:22px;letter-spacing:0">↓</text>
         </svg>
     </section>
 
-    <section id="skill">
-        <div class="rv"><span class="tag">01 — Kemampuan</span>
-            <h2>Alat-alat <i>ajaibku</i></h2>
-        </div>
-        <div class="rows rv">
-            <div class="track">
-                @foreach (range(1, 2) as $i)
-                @foreach ($categories as $category)
-                @foreach ($category->skills as $skill)
-                <span>{{ $skill->name }}</span>
-                @endforeach
-                @endforeach
-                @endforeach
-            </div>
-            <div class="track rev"><span>UI Design</span><span>Animasi</span><span>REST
-                    API</span><span>Responsive</span><span>State Mgmt</span><span>Problem Solving</span><span>UI
-                    Design</span><span>Animasi</span><span>REST API</span><span>Responsive</span><span>State
-                    Mgmt</span><span>Problem Solving</span></div>
-        </div>
-        <div class="grid">
-            @foreach ($categories as $category)
-            <div class="card rv">
-                <h3>{{ $category->name }}</h3>
-                @foreach ($category->skills as $skill)
-                <div class="bar" style="--v:{{ $skill->percentage }}%">
-                    <p>{{ $skill->name }} <span>{{ $skill->percentage }}%</span></p>
-                    <i></i>
-                </div>
-                @endforeach
-            </div>
-            @endforeach
-        </div>
-    </section>
-
+    {{-- ============ PROJECT ============ --}}
     <section id="project">
-        <div class="rv"><span class="tag">02 — Karya</span>
-            <h2>Proyek <i>pilihan</i></h2>
+        <h2 class="sec-title">What i create ?</h2>
+
+        <div class="seg" id="projSeg" role="tablist" aria-label="Filter project">
+            <i class="ind"></i>
+            <button role="tab" aria-selected="true"
+                data-f="all">Semua<small>{{ $projects->count() }}</small></button>
+            @foreach ($projectCategories as $cat)
+                <button role="tab" aria-selected="false"
+                    data-f="{{ $cat->slug }}">{{ $cat->name }}<small>{{ $cat->projects_count }}</small></button>
+            @endforeach
         </div>
-        <div class="grid proj">
+
+        <div class="slider" id="projects">
             @foreach ($projects as $project)
-            <a href="{{ $project->url }}" target="_blank" rel="noopener noreferrer" class="card pcard rv">
-                <div class="cover" style="background:{{ $project->cover_color }}">
-                    @if ($project->cover_image)
-                    <img src="{{ asset($project->cover_image) }}" alt="{{ $project->title }}">
-                    @endif
-                </div>
-                <div class="pbody">
-                    <h3>{{ $project->title }} <span class="arrow">↗</span></h3>
-                    <p>{{ $project->description }}</p>
-                    <div class="chips">
-                        @foreach ($project->tech ?? [] as $tech)
-                        <span>{{ $tech }}</span>
-                        @endforeach
+                <article class="pc" data-cat="{{ $project->category?->slug ?? 'lainnya' }}">
+                    <div class="pc-top">
+                        <span class="ico-folder" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                            </svg>
+                        </span>
+                        <span class="badge">{{ $project->category?->name ?? 'Lainnya' }}</span>
                     </div>
-                </div>
-            </a>
+                    <h3>{{ $project->title }}</h3>
+                    <p>{{ $project->description }}</p>
+                    <ul class="pills">
+                        @foreach ($project->skills as $skill)
+                            <li>{{ $skill->name }}</li>
+                        @endforeach
+                    </ul>
+                    <div class="pc-foot">
+                        {{-- GitHub --}}
+                        @if ($project->github_url)
+                            <a class="ico-btn" href="{{ $project->github_url }}" target="_blank" rel="noopener"
+                                aria-label="Lihat kode di GitHub" title="Kode di GitHub">
+                                <svg viewBox="0 0 16 16" fill="currentColor">
+                                    <path
+                                        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                                </svg>
+                            </a>
+                        @else
+                            <span class="ico-btn off" title="Kode segera hadir">
+                                <svg viewBox="0 0 16 16" fill="currentColor">
+                                    <path
+                                        d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                                </svg>
+                            </span>
+                        @endif
+
+                        {{-- Demo --}}
+                        @if ($project->demo_url)
+                            <a class="ico-btn" href="{{ $project->demo_url }}" target="_blank" rel="noopener"
+                                aria-label="Buka demo" title="Demo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+                                </svg>
+                            </a>
+                        @else
+                            <span class="ico-btn off" title="Demo segera hadir">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path
+                                        d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+                                </svg>
+                            </span>
+                        @endif
+                    </div>
+                </article>
             @endforeach
         </div>
     </section>
 
-    <section id="certificate">
-        <div class="rv"><span class="tag">03 — Pencapaian</span>
-            <h2>Koleksi <i>sertifikat</i></h2>
+    {{-- ============ EXPERIENCES (tabel certificates) ============ --}}
+    <section id="experiences">
+        <h2 class="sec-title">What i've done?</h2>
+        <div class="seg" id="certSeg" role="tablist" aria-label="Kategori pengalaman"><i class="ind"></i>
         </div>
-        <div class="certs rv">
-            @foreach ($certificates as $cert)
-            <div class="pol" style="--r:{{ $cert->rotation }}deg">
-                <div class="ph" style="background:{{ $cert->bg_color }}">
-                    @if ($cert->image_path)
-                    <img src="{{ asset($cert->image_path) }}" alt="{{ $cert->title }}">
-                    @endif
-                </div>
-                <p>{{ $cert->title }}<br><small>{{ $cert->issuer }} · {{ $cert->year }}</small></p>
-            </div>
-            @endforeach
-        </div>
+        <div class="cpanel" id="certPanel" role="tabpanel"></div>
+        <script type="application/json" id="certData">@json($certGroups)</script>
     </section>
 
+    {{-- ============ CONTACT ============ --}}
     <section id="contact">
         <div class="rv">
-            <span class="tag">04 — Kontak</span>
-            <p class="big serif" style="margin-top:14px">Yuk, <u>ngobrol</u><br>bareng!</p>
-            <a class="mail" id="mag" href="mailto:marsyahadeliaputri@gmail.com">marsyahadeliaputri@gmail.com
-                ✉</a>
-            <div class="soc"><a href="#">Instagram</a><a href="#">GitHub</a><a href="#">LinkedIn</a><a
-                    href="#">WhatsApp</a></div>
+            <span class="tag">Contact</span>
+            <p class="big serif" style="margin-top:14px">Lets, know<u>Me</u><br>more!</p>
+            @if ($profile->email)
+                <a class="mail" id="mag" href="mailto:{{ $profile->email }}">{{ $profile->email }} ✉</a>
+            @endif
+            <div class="soc">
+                @foreach ($socialLinks as $link)
+                    <a href="{{ $link->url }}"
+                        @if ($link->url !== '#') target="_blank" rel="noopener" @endif>{{ $link->name }}</a>
+                @endforeach
+            </div>
         </div>
     </section>
-    <footer>© 2026 MarsyahAdeliaPutri · dibuat dengan ♥</footer>
+    <footer>© {{ now()->year }} marsyahfreelancer</footer>
 </body>
 
 </html>
